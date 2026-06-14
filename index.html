@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HOSPiTrack — Smart hospital bed booking and ambulance tracking system for Telangana hospitals. Real-time bed availability, instant bookings, and live ambulance tracking.">
+  <title>HOSPiTrack — Hospital Bed Booking & Ambulance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+</head>
+<body>
+
+<!-- ═══ Toast Notifications ═══ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ═══ Header (visible after login) ═══ -->
+<header class="header" id="app-header" style="display: none;">
+  <div class="header-brand">
+    <span>🏥</span> HOSPiTrack
+  </div>
+  <div class="header-user">
+    <span class="header-user-email" id="header-email"></span>
+    <button class="header-logout" onclick="handleLogout()">Logout</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- WELCOME PAGE                                       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page active" id="page-welcome">
+    <div class="hero">
+      <span class="hero-icon">🏥</span>
+      <h1>HOSPiTrack</h1>
+      <p>Smart hospital bed booking & ambulance tracking for Telangana. Find available beds, book instantly, and track your ambulance in real-time.</p>
+      <div class="hero-features">
+        <div class="hero-feature"><span>🛏️</span> Real-time Beds</div>
+        <div class="hero-feature"><span>🚑</span> Ambulance Tracking</div>
+        <div class="hero-feature"><span>🏥</span> 8+ Hospitals</div>
+        <div class="hero-feature"><span>🤖</span> AI Assistant</div>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('page-signin')" id="get-started-btn">
+        Get Started →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SIGN IN                                            -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-signin">
+    <div class="card card-compact" style="margin-top: 60px;">
+      <div style="text-align: center; font-size: 2.5rem; margin-bottom: 8px;">🔐</div>
+      <h2 class="card-title">Welcome Back</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="input" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="input" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <div class="link" style="text-align: right; margin-top: 4px; margin-bottom: 16px;">
+          <a href="#" onclick="showPage('page-forgot')">Forgot Password?</a>
+        </div>
+        <div id="login-msg"></div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="showPage('page-welcome')">Back</button>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+      <div class="link" style="margin-top: 20px;">
+        New to HOSPiTrack? <a href="#" onclick="showPage('page-signup')">Create Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SIGN UP                                            -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-signup">
+    <div class="card card-compact" style="margin-top: 60px;">
+      <div style="text-align: center; font-size: 2.5rem; margin-bottom: 8px;">✨</div>
+      <h2 class="card-title">Create Account</h2>
+      <form onsubmit="handleSignup(event)">
+        <div class="input-group">
+          <label for="signup-email">Email Address</label>
+          <input type="email" id="signup-email" class="input" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" class="input" placeholder="At least 4 characters" autocomplete="new-password">
+        </div>
+        <div class="input-group">
+          <label for="signup-confirm">Confirm Password</label>
+          <input type="password" id="signup-confirm" class="input" placeholder="Re-enter password">
+        </div>
+        <div id="signup-msg"></div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="showPage('page-signin')">Back</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+      <div class="link" style="margin-top: 20px;">
+        Already have an account? <a href="#" onclick="showPage('page-signin')">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- ACCOUNT CREATED                                    -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-created">
+    <div class="card card-compact" style="margin-top: 80px; text-align: center;">
+      <div style="font-size: 4rem; margin-bottom: 16px;">🎉</div>
+      <h2 class="card-title">Account Created!</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 8px;">Your account has been created successfully using:</p>
+      <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 24px;" id="created-email"></p>
+      <button class="btn btn-primary btn-full" onclick="showPage('page-signin')">Continue to Sign In</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- FORGOT PASSWORD                                    -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-forgot">
+    <div class="card card-compact" style="margin-top: 80px;">
+      <div style="text-align: center; font-size: 2.5rem; margin-bottom: 8px;">📧</div>
+      <h2 class="card-title">Reset Password</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
+        Enter your registered email and we'll send you a reset link.
+      </p>
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" class="input" placeholder="you@example.com">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="showToast('Password reset link sent to your email!', 'success')">
+        Send Reset Link
+      </button>
+      <div class="link" style="margin-top: 16px;">
+        <a href="#" onclick="showPage('page-signin')">← Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- OTP VERIFICATION                                   -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-otp">
+    <div class="card card-compact" style="margin-top: 60px; text-align: center;">
+      <div style="font-size: 2.5rem; margin-bottom: 8px;">🔑</div>
+      <h2 class="card-title">Verify OTP</h2>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 4px;">
+        We've sent a 4-digit code to
+      </p>
+      <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 16px;" id="otp-email-display"></p>
+      <div class="alert alert-info" style="margin-bottom: 16px; margin-top: 0;">
+        💡 Check the server console for the OTP code
+      </div>
+      <div class="otp-container">
+        <input type="text" class="otp-input" id="otp-1" maxlength="1" inputmode="numeric">
+        <input type="text" class="otp-input" id="otp-2" maxlength="1" inputmode="numeric">
+        <input type="text" class="otp-input" id="otp-3" maxlength="1" inputmode="numeric">
+        <input type="text" class="otp-input" id="otp-4" maxlength="1" inputmode="numeric">
+      </div>
+      <div id="otp-msg"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="showPage('page-signin')">Back</button>
+        <button class="btn btn-primary" id="otp-verify-btn" onclick="handleVerifyOTP()">Verify OTP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- DASHBOARD                                          -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-dashboard">
+    <h2 class="section-title">Dashboard</h2>
+    <p class="section-subtitle">Welcome back! What would you like to do today?</p>
+
+    <div class="dash-grid">
+      <div class="dash-card" onclick="showPage('page-search'); loadHospitals();">
+        <span class="dash-card-icon">🔍</span>
+        <div class="dash-card-label">Search Hospitals</div>
+        <div class="dash-card-desc">Find beds in real-time</div>
+      </div>
+      <div class="dash-card" onclick="showPage('page-map'); document.getElementById('map-iframe').src='https://maps.google.com/maps?q=hospitals+in+telangana&z=10&output=embed';">
+        <span class="dash-card-icon">🗺️</span>
+        <div class="dash-card-label">Map View</div>
+        <div class="dash-card-desc">Nearby hospitals</div>
+      </div>
+      <div class="dash-card" onclick="showPage('page-search'); loadHospitals();">
+        <span class="dash-card-icon">🛏️</span>
+        <div class="dash-card-label">Book a Bed</div>
+        <div class="dash-card-desc">Quick bed booking</div>
+      </div>
+      <div class="dash-card" onclick="showPage('page-bookings'); loadBookings();">
+        <span class="dash-card-icon">📋</span>
+        <div class="dash-card-label">My Bookings</div>
+        <div class="dash-card-desc">View booking history</div>
+      </div>
+      <div class="dash-card" onclick="showPage('page-chat');">
+        <span class="dash-card-icon">🤖</span>
+        <div class="dash-card-label">Assistant</div>
+        <div class="dash-card-desc">Get help instantly</div>
+      </div>
+      <div class="dash-card" onclick="showPage('page-ambulance');">
+        <span class="dash-card-icon">🚑</span>
+        <div class="dash-card-label">Ambulance</div>
+        <div class="dash-card-desc">Track ambulance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SEARCH HOSPITALS                                   -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-search">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-dashboard')">← Dashboard</button>
+    </div>
+    <h2 class="section-title">Hospitals in Telangana</h2>
+    <p class="section-subtitle">Real-time bed availability across 8 hospitals</p>
+
+    <div class="search-bar">
+      <span class="search-bar-icon">🔍</span>
+      <input type="text" class="input" id="hospital-search" placeholder="Search by hospital name or location..." oninput="handleHospitalSearch(event)">
+    </div>
+
+    <div class="hospital-grid" id="hospital-grid">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- BOOKING FORM                                       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-booking">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-search')">← Back to Hospitals</button>
+    </div>
+    <div class="card card-compact">
+      <h2 class="card-title">🛏️ Book a Bed</h2>
+      <form onsubmit="handleBooking(event)" id="booking-form">
+        <div class="input-group">
+          <label>Hospital</label>
+          <select class="input" id="booking-hospital" disabled>
+            <option>Select Hospital</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="booking-name">Patient Name *</label>
+            <input type="text" class="input" id="booking-name" placeholder="Full name" required>
+          </div>
+          <div class="input-group">
+            <label for="booking-contact">Contact Number *</label>
+            <input type="tel" class="input" id="booking-contact" placeholder="Phone number" required>
+          </div>
+          <div class="input-group">
+            <label for="booking-age">Age</label>
+            <input type="number" class="input" id="booking-age" placeholder="Age" min="0" max="150">
+          </div>
+          <div class="input-group">
+            <label for="booking-gender">Gender</label>
+            <select class="input" id="booking-gender">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="booking-bed-type">Bed Type *</label>
+          <select class="input" id="booking-bed-type" required>
+            <option value="">Select Bed Type</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="booking-ambulance">Ambulance Required?</label>
+          <select class="input" id="booking-ambulance">
+            <option value="no">No</option>
+            <option value="yes">Yes (+₹500)</option>
+          </select>
+        </div>
+        <div id="booking-msg"></div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 20px;">
+          💳 Proceed to Payment
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- AMBULANCE TRACKER                                  -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-ambulance">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-dashboard')">← Dashboard</button>
+    </div>
+    <div class="card">
+      <div class="tracker">
+        <span class="tracker-icon">🚑</span>
+        <div class="tracker-status" id="amb-status">Waiting for booking...</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="amb-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="tracker-timeline">
+          <div class="tracker-step">
+            <div class="tracker-step-dot"></div>
+            <span class="tracker-step-label">Dispatched</span>
+          </div>
+          <div class="tracker-step">
+            <div class="tracker-step-dot"></div>
+            <span class="tracker-step-label">Driver Assigned</span>
+          </div>
+          <div class="tracker-step">
+            <div class="tracker-step-dot"></div>
+            <span class="tracker-step-label">On The Way</span>
+          </div>
+          <div class="tracker-step">
+            <div class="tracker-step-dot"></div>
+            <span class="tracker-step-label">Nearing You</span>
+          </div>
+          <div class="tracker-step">
+            <div class="tracker-step-dot"></div>
+            <span class="tracker-step-label">Arrived</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- MAP VIEW                                           -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-map">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-dashboard')">← Dashboard</button>
+    </div>
+    <h2 class="section-title">Map View</h2>
+    <p class="section-subtitle" id="map-hospital-name">Nearby hospitals in Telangana</p>
+
+    <button class="btn btn-secondary btn-sm" onclick="getMyLocation()" style="margin-bottom: 16px;">
+      📍 Use My Location
+    </button>
+
+    <div class="map-container">
+      <iframe id="map-iframe"
+        src="https://maps.google.com/maps?q=hospitals+in+telangana&z=10&output=embed"
+        allowfullscreen loading="lazy">
+      </iframe>
+    </div>
+
+    <div class="location-display" id="location-display">
+      Click "Use My Location" to find hospitals near you
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- CHATBOT / ASSISTANT                                -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-chat">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-dashboard')">← Dashboard</button>
+    </div>
+    <h2 class="section-title">Hospital Assistant</h2>
+    <p class="section-subtitle">Ask me about beds, bookings, hospitals, or emergencies</p>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="chat-container">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg chat-msg-bot">
+            <div class="chat-msg-sender">🤖 HOSPiBot</div>
+            Hello! 👋 I'm your HOSPiTrack assistant. I can help with bed availability, booking process, ambulance tracking, and more. How can I help you today?
+          </div>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid var(--border);">
+          <div class="chat-input-row">
+            <input type="text" class="input" id="chat-input" placeholder="Ask something..." onkeypress="handleChatKeypress(event)">
+            <button class="btn btn-primary" onclick="sendChatMessage()" style="min-width: 80px;">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- MY BOOKINGS                                        -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="page" id="page-bookings">
+    <div class="back-row">
+      <button class="btn-back" onclick="showPage('page-dashboard')">← Dashboard</button>
+    </div>
+    <h2 class="section-title">My Bookings</h2>
+    <p class="section-subtitle">Your booking history and status</p>
+
+    <div class="bookings-list" id="bookings-list">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+  </div>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
